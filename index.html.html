@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Investor</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b0f;
+    --surface: #0d1117;
+    --border: rgba(255,255,255,0.07);
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --text: #e8e4dc;
+    --muted: #6b7280;
+    --accent: #1a2332;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 60px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,11,15,0.85);
+    backdrop-filter: blur(20px);
+  }
+
+  .nav-logo {
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: -100px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+
+  .hero-name {
+    font-size: clamp(52px, 6vw, 88px);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.4s;
+  }
+
+  .hero-name em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .hero-title {
+    font-size: clamp(18px, 2.5vw, 28px);
+    font-weight: 300;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.6s;
+  }
+
+  .hero-desc {
+    font-size: 17px;
+    line-height: 1.8;
+    color: rgba(232,228,220,0.7);
+    max-width: 440px;
+    font-weight: 300;
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.7s;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 16px 32px;
+    transition: all 0.3s;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.9s;
+  }
+
+  .hero-cta:hover {
+    background: rgba(201,168,76,0.08);
+    border-color: var(--gold);
+    gap: 24px;
+  }
+
+  .hero-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 24px;
+    opacity: 0;
+    animation: fadeIn 1.2s ease forwards 1s;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px 36px;
+    width: 280px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 2px; height: 100%;
+    background: var(--gold);
+    opacity: 0.6;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stat-value span {
+    font-size: 14px;
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    vertical-align: super;
+    margin-left: 4px;
+  }
+
+  /* Divider */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 64px;
+  }
+
+  .section-divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+  }
+
+  /* Sections */
+  section {
+    padding: 100px 60px;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-header {
+    margin-bottom: 64px;
+  }
+
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .section-title em { font-style: italic; color: rgba(232,228,220,0.5); }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .about-text {
+    font-size: 18px;
+    line-height: 1.85;
+    color: rgba(232,228,220,0.75);
+    font-weight: 300;
+  }
+
+  .about-text p + p { margin-top: 24px; }
+
+  .philosophy-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .philosophy-item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 20px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+
+  .philosophy-item:hover { border-color: rgba(201,168,76,0.3); }
+
+  .philosophy-icon {
+    font-size: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .philosophy-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .philosophy-text {
+    font-size: 15px;
+    color: rgba(232,228,220,0.6);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* Strategy */
+  .strategy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .strategy-card {
+    background: var(--bg);
+    padding: 44px 36px;
+    position: relative;
+    transition: background 0.3s;
+  }
+
+  .strategy-card:hover { background: var(--surface); }
+
+  .strategy-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .strategy-title {
+    font-size: 24px;
+    font-weight: 300;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .strategy-desc {
+    font-size: 15px;
+    line-height: 1.7;
+    color: rgba(232,228,220,0.55);
+    font-weight: 300;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: 52px;
+  }
+
+  .timeline-item:last-child { padding-bottom: 0; }
+
+  .timeline-dot {
+    position: absolute;
+    left: -44px;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+
+  .timeline-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .timeline-role {
+    font-size: 22px;
+    font-weight: 300;
+    margin-bottom: 6px;
+  }
+
+  .timeline-org {
+    font-size: 15px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+
+  .timeline-detail {
+    font-size: 15px;
+    color: rgba(232,228,220,0.55);
+    line-height: 1.7;
+    font-weight: 300;
+    max-width: 520px;
+  }
+
+  /* Contact */
+  .contact-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .contact-quote {
+    font-size: clamp(24px, 3vw, 38px);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.4;
+    color: rgba(232,228,220,0.6);
+    border-left: 2px solid var(--gold);
+    padding-left: 32px;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .contact-link:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,0.04);
+  }
+
+  .contact-arrow { color: var(--gold); transition: transform 0.3s; }
+  .contact-link:hover .contact-arrow { transform: translateX(6px); }
+
+  /* Footer */
+  footer {
+    padding: 40px 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav { padding: 24px 32px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 120px 32px 60px; }
+    .hero-right { align-items: flex-start; }
+    .about-grid, .contact-inner { grid-template-columns: 1fr; gap: 48px; }
+    .strategy-grid { grid-template-columns: 1fr; }
+    section { padding: 72px 32px; }
+    footer { padding: 32px; flex-direction: column; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">[ Your Name ]</span>
+  <ul class="nav-links">
+    <li><a href="#about">소개</a></li>
+    <li><a href="#strategy">전략</a></li>
+    <li><a href="#experience">경력</a></li>
+    <li><a href="#contact">연락</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <p class="hero-label">Investment Portfolio</p>
+    <h1 class="hero-name">당신의 <em>이름을</em><br>여기에</h1>
+    <p class="hero-title">투자자 · 한 줄 소개를 여기에</p>
+    <p class="hero-desc">
+      시장을 읽고, 본질을 파악하며, 장기적 가치에 집중합니다.<br>
+      이 소개글은 자유롭게 수정해 주세요.
+    </p>
+    <a href="#about" class="hero-cta">
+      더 알아보기 <span>→</span>
+    </a>
+  </div>
+  <div class="hero-right">
+    <div class="stat-card">
+      <p class="stat-label">투자 경력</p>
+      <p class="stat-value">__ <span>년</span></p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">주요 섹터</p>
+      <p class="stat-value" style="font-size:22px; line-height:1.3">기술·금융·<br>글로벌</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">투자 철학</p>
+      <p class="stat-value" style="font-size:20px; line-height:1.4">가치 중심<br>장기 접근</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header reveal">
+    <span class="section-tag">01 / About</span>
+    <h2 class="section-title">저는 이런<br><em>투자자입니다</em></h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>
+        자기소개 첫 번째 문단을 여기에 작성해 주세요.
+        투자를 시작하게 된 계기, 본인의 배경, 관심 분야 등을 자유롭게 담아보세요.
+      </p>
+      <p>
+        두 번째 문단입니다. 어떤 방식으로 시장을 바라보는지,
+        어떤 원칙을 갖고 투자에 임하는지 적어두면 좋습니다.
+      </p>
+      <p>
+        세 번째 문단. 본인의 강점이나 차별점을 담아도 좋습니다.
+      </p>
+    </div>
+    <ul class="philosophy-list reveal">
+      <li class="philosophy-item">
+        <span class="philosophy-icon">◈</span>
+        <div>
+          <p class="philosophy-label">원칙 01</p>
+          <p class="philosophy-text">첫 번째 투자 원칙을 여기에 적어주세요. 예: 내가 이해하지 못하는 것에는 투자하지 않는다.</p>
+        </div>
+      </li>
+      <li class="philosophy-item">
+        <span class="philosophy-icon">◈</span>
+        <div>
+          <p class="philosophy-label">원칙 02</p>
+          <p class="philosophy-text">두 번째 투자 원칙. 예: 단기 변동성보다 장기 복리에 집중한다.</p>
+        </div>
+      </li>
+      <li class="philosophy-item">
+        <span class="philosophy-icon">◈</span>
+        <div>
+          <p class="philosophy-label">원칙 03</p>
+          <p class="philosophy-text">세 번째 투자 원칙. 예: 감정이 아닌 데이터와 논리로 판단한다.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- STRATEGY -->
+<section id="strategy">
+  <div class="section-header reveal">
+    <span class="section-tag">02 / Strategy</span>
+    <h2 class="section-title">투자 <em>전략</em></h2>
+  </div>
+  <div class="strategy-grid reveal">
+    <div class="strategy-card">
+      <span class="strategy-num">— 01</span>
+      <h3 class="strategy-title">전략 이름</h3>
+      <p class="strategy-desc">이 전략에 대한 설명을 작성해 주세요. 예: 저평가된 우량주를 발굴하여 장기 보유하는 가치투자 접근법.</p>
+    </div>
+    <div class="strategy-card">
+      <span class="strategy-num">— 02</span>
+      <h3 class="strategy-title">전략 이름</h3>
+      <p class="strategy-desc">두 번째 전략 설명. 예: 글로벌 매크로 환경을 분석하여 섹터 및 지역별 자산배분을 최적화.</p>
+    </div>
+    <div class="strategy-card">
+      <span class="strategy-num">— 03</span>
+      <h3 class="strategy-title">전략 이름</h3>
+      <p class="strategy-desc">세 번째 전략 설명. 예: 리스크 관리를 최우선으로, 포트폴리오 변동성을 체계적으로 통제.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <span class="section-tag">03 / Experience</span>
+    <h2 class="section-title">경력 &amp; <em>이력</em></h2>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="timeline-dot"></div>
+      <p class="timeline-year">20__ — 현재</p>
+      <h3 class="timeline-role">직책 / 역할 이름</h3>
+      <p class="timeline-org">소속 기관 또는 회사명</p>
+      <p class="timeline-detail">이 역할에서 수행한 주요 업무나 성과를 간략히 기술해 주세요.</p>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-dot"></div>
+      <p class="timeline-year">20__ — 20__</p>
+      <h3 class="timeline-role">이전 직책 / 역할</h3>
+      <p class="timeline-org">소속 기관 또는 회사명</p>
+      <p class="timeline-detail">과거 경력에서의 주요 경험과 배운 점을 담아주세요.</p>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-dot"></div>
+      <p class="timeline-year">20__ — 20__</p>
+      <h3 class="timeline-role">그 이전 역할</h3>
+      <p class="timeline-org">소속 기관 또는 회사명</p>
+      <p class="timeline-detail">커리어 초반의 경험 또는 학력 사항을 넣어도 좋습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal">
+    <span class="section-tag">04 / Contact</span>
+    <h2 class="section-title">함께 <em>이야기해요</em></h2>
+  </div>
+  <div class="contact-inner">
+    <blockquote class="contact-quote reveal">
+      "여기에 인상적인 한 마디나 투자 철학을 담은 문장을 넣어보세요."
+    </blockquote>
+    <div class="contact-links reveal">
+      <a class="contact-link" href="mailto:your@email.com">
+        <span>이메일</span>
+        <span class="contact-arrow">→</span>
+      </a>
+      <a class="contact-link" href="https://linkedin.com" target="_blank">
+        <span>LinkedIn</span>
+        <span class="contact-arrow">→</span>
+      </a>
+      <a class="contact-link" href="#">
+        <span>브런치 / 블로그</span>
+        <span class="contact-arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="footer-text">© 2026 Your Name — All rights reserved</p>
+  <p class="footer-text">Investment Portfolio</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
